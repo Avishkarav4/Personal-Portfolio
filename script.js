@@ -22,6 +22,15 @@ function initStars() {
   }
 }
 
+const prefersReducedMotion = window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let heroVisible = true;
+new IntersectionObserver(([entry]) => {
+  const wasVisible = heroVisible;
+  heroVisible = entry.isIntersecting;
+  if (heroVisible && !wasVisible && !prefersReducedMotion) requestAnimationFrame(drawStars);
+}).observe(canvas);
+
 function drawStars() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   stars.forEach(s => {
@@ -34,13 +43,15 @@ function drawStars() {
     s.y -= s.speed;
     if (s.y < -5) { s.y = canvas.height + 5; s.x = Math.random() * canvas.width; }
   });
-  requestAnimationFrame(drawStars);
+  // Stop the loop while the hero is off-screen (saves CPU/battery) or when
+  // the user prefers reduced motion (a single static frame is drawn instead).
+  if (heroVisible && !prefersReducedMotion) requestAnimationFrame(drawStars);
 }
 
 resize();
 initStars();
 drawStars();
-window.addEventListener('resize', () => { resize(); initStars(); });
+window.addEventListener('resize', () => { resize(); initStars(); if (prefersReducedMotion) drawStars(); });
 
 // ===== TYPEWRITER =====
 const roles = [
@@ -85,7 +96,7 @@ function updateScrollProgress() {
   const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
   scrollProgress.style.width = scrolled + '%';
 }
-window.addEventListener('scroll', updateScrollProgress);
+window.addEventListener('scroll', updateScrollProgress, { passive: true });
 updateScrollProgress();
 
 // ===== CUSTOM CURSOR (legacy — hidden on desktop by TargetCursor below) =====
@@ -156,8 +167,9 @@ document.querySelectorAll('a, button, .project-card, .pill, .side-dot').forEach(
   // ── Hide the legacy cursor now that TargetCursor is active ───────────────
   cursorDot.style.display  = 'none';
   cursorRing.style.display = 'none';
-  // Also hide the default browser cursor site-wide
-  document.body.style.cursor = 'none';
+  // Mark TargetCursor as running; restoreBodyCursor() hides the native cursor
+  // only in Cyberpunk UI (Tactile UI keeps the normal cursor).
+  document.body.dataset.targetCursor = 'on';
 
   // ── Grab DOM refs ─────────────────────────────────────────────────────────
   const wrapper = document.getElementById('targetCursor');
@@ -455,14 +467,14 @@ function updateSideDots() {
     dot.classList.toggle('active', dot.getAttribute('href') === '#' + current.id);
   });
 }
-window.addEventListener('scroll', updateSideDots);
+window.addEventListener('scroll', updateSideDots, { passive: true });
 updateSideDots();
 
 // ===== BACK TO TOP =====
 const backToTop = document.getElementById('backToTop');
 window.addEventListener('scroll', () => {
   backToTop.classList.toggle('visible', window.scrollY > 600);
-});
+}, { passive: true });
 backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
 // ===== PARALLAX BLOBS =====
@@ -473,7 +485,7 @@ window.addEventListener('scroll', () => {
     const speed = parseFloat(blob.dataset.speed);
     blob.style.transform = `translateY(${y * speed}px)`;
   });
-});
+}, { passive: true });
 
 // ===== ANIMATED STAT COUNTERS =====
 const counters = document.querySelectorAll('.stat-n[data-count]');
@@ -533,15 +545,21 @@ document.querySelectorAll('.btn, .btn-play').forEach(btn => {
 const nav = document.getElementById('nav');
 window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 40);
-});
+}, { passive: true });
 
 // ===== HAMBURGER =====
 const hamburger = document.getElementById('hamburger');
 const mobileMenu = document.getElementById('mobileMenu');
 hamburger.addEventListener('click', () => {
-  mobileMenu.classList.toggle('open');
+  const open = mobileMenu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', String(open));
+  hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 });
-function closeMobile() { mobileMenu.classList.remove('open'); }
+function closeMobile() {
+  mobileMenu.classList.remove('open');
+  hamburger.setAttribute('aria-expanded', 'false');
+  hamburger.setAttribute('aria-label', 'Open menu');
+}
 
 // ===== PROJECT FILTER =====
 const filterBtns = document.querySelectorAll('.filter-btn');
@@ -553,7 +571,8 @@ filterBtns.forEach(btn => {
     btn.classList.add('active');
     const filter = btn.dataset.filter;
     cards.forEach(card => {
-      const match = filter === 'all' || card.dataset.cat === filter;
+      // data-cat can hold several space-separated categories (e.g. "automation ai")
+      const match = filter === 'all' || card.dataset.cat.split(/\s+/).includes(filter);
       card.classList.toggle('hidden', !match);
     });
   });
@@ -596,6 +615,18 @@ const sectionObserver = new IntersectionObserver(
 );
 sections.forEach(s => sectionObserver.observe(s));
 
+// ===== BODY CURSOR RESTORE =====
+// Puts the cursor back the way the active theme wants it: hidden only when the
+// custom TargetCursor is actually running (Cyberpunk UI on a fine-pointer
+// desktop). Closing a modal used to hard-code 'none', which could leave users
+// with no visible cursor at all if the TargetCursor had bailed out.
+function restoreBodyCursor() {
+  const isTactile = document.documentElement.getAttribute('data-theme') === 'tactile';
+  const isCoarse  = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const targetCursorActive = document.body.dataset.targetCursor === 'on';
+  document.body.style.cursor = (isTactile || isCoarse || !targetCursorActive) ? 'auto' : 'none';
+}
+
 // ===== GAME ENGINE =====
 const overlay    = document.getElementById('gameOverlay');
 const gameCanvas = document.getElementById('gameCanvas');
@@ -628,7 +659,7 @@ function closeGame(e) {
   if (e && e.target !== overlay) return;
   overlay.classList.remove('open');
   document.body.style.overflow = '';
-  document.body.style.cursor = 'none';
+  restoreBodyCursor();
   if (gameLoop) { clearInterval(gameLoop); cancelAnimationFrame(gameLoop); gameLoop = null; }
   if (quizTimer) { clearInterval(quizTimer); quizTimer = null; }
   document.getElementById('quizInputRow').style.display = 'none';
@@ -1076,7 +1107,7 @@ function drawQuiz() {
 
   // Timer bar
   if (!over) {
-    const progress = timeLeft / 600;
+    const progress = timeLeft / 900;
     gc.fillStyle = 'rgba(255,255,255,0.05)'; gc.fillRect(0, H - 4, W, 4);
     const barColor = progress > 0.4 ? '#10b981' : progress > 0.2 ? '#f59e0b' : '#ef4444';
     gc.fillStyle = barColor; gc.fillRect(0, H - 4, W * progress, 4);
@@ -1092,7 +1123,7 @@ function drawQuiz() {
       gc.beginPath(); gc.arc(px, py, 5, 0, Math.PI * 2); gc.fill();
       gc.shadowBlur = 0;
       // Label
-      gc.font = `bold ${Math.max(8, W*0.016)}px JetBrains Mono`;
+      gc.font = `bold ${Math.max(8, W*0.016)}px "Share Tech Mono"`;
       gc.fillStyle = '#10b981';
       gc.textAlign = 'center';
       gc.fillText(abbr, px, py - 9);
@@ -1101,7 +1132,7 @@ function drawQuiz() {
       gc.fillStyle = '#ef4444';
       gc.beginPath(); gc.arc(px, py, 4, 0, Math.PI * 2); gc.fill();
       gc.shadowBlur = 0;
-      gc.font = `bold ${Math.max(7, W*0.014)}px JetBrains Mono`;
+      gc.font = `bold ${Math.max(7, W*0.014)}px "Share Tech Mono"`;
       gc.fillStyle = '#ef4444'; gc.textAlign = 'center';
       gc.fillText(abbr, px, py - 8);
     } else {
@@ -1115,7 +1146,7 @@ function drawQuiz() {
   if (!over) {
     const m = Math.floor(timeLeft / 60), s2 = timeLeft % 60;
     const tStr = `${m}:${String(s2).padStart(2,'0')}`;
-    gc.font = `bold ${W*0.03}px JetBrains Mono`;
+    gc.font = `bold ${W*0.03}px "Share Tech Mono"`;
     gc.textAlign = 'right';
     gc.fillStyle = timeLeft < 60 ? '#ef4444' : 'rgba(255,255,255,0.4)';
     gc.fillText(tStr, W - 12, 26);
@@ -1127,15 +1158,15 @@ function drawQuiz() {
     gc.textAlign = 'center';
     const total = quizState.total || 36;
     if (found === total) {
-      gc.font = `bold ${W*0.07}px Inter`; gc.fillStyle = '#10b981';
+      gc.font = `bold ${W*0.07}px "Plus Jakarta Sans", sans-serif`; gc.fillStyle = '#10b981';
       gc.fillText('🎉 All 36!', W/2, H/2 - 16);
     } else {
-      gc.font = `bold ${W*0.055}px Inter`; gc.fillStyle = '#fff';
+      gc.font = `bold ${W*0.055}px "Plus Jakarta Sans", sans-serif`; gc.fillStyle = '#fff';
       gc.fillText(`${found} / ${total}`, W/2, H/2 - 16);
-      gc.font = `${W*0.035}px Inter`; gc.fillStyle = '#ef4444';
+      gc.font = `${W*0.035}px "Plus Jakarta Sans", sans-serif`; gc.fillStyle = '#ef4444';
       gc.fillText(`${total - found} missed — shown in red`, W/2, H/2 + 24);
     }
-    gc.font = `${W*0.025}px Inter`; gc.fillStyle = '#64748b';
+    gc.font = `${W*0.025}px "Plus Jakarta Sans", sans-serif`; gc.fillStyle = '#64748b';
     gc.fillText('Press ↺ to try again', W/2, H/2 + 52);
   }
 }
@@ -1253,7 +1284,7 @@ function drawFlashcard() {
   if (f.deck.length === 0) {
     gc.fillStyle = '#0d0d1a'; gc.fillRect(0, 0, W, H);
     gc.fillStyle = '#10b981'; gc.textAlign = 'center';
-    gc.font = `bold ${W*0.07}px Inter`;
+    gc.font = `bold ${W*0.07}px "Plus Jakarta Sans", sans-serif`;
     gc.fillText('🎉 Deck Complete!', W/2, H/2);
     return;
   }
@@ -1271,16 +1302,16 @@ function drawFlashcard() {
   gc.fill();
 
   gc.fillStyle = 'rgba(255,255,255,0.7)';
-  gc.font = `${W*0.045}px Inter`;
+  gc.font = `${W*0.045}px "Plus Jakarta Sans", sans-serif`;
   gc.textAlign = 'center';
   gc.fillText(isFront ? 'FRENCH' : 'ENGLISH', W/2, H*0.27);
 
   gc.fillStyle = '#fff';
-  gc.font = `bold ${W*0.085}px Inter`;
+  gc.font = `bold ${W*0.085}px "Plus Jakarta Sans", sans-serif`;
   gc.fillText(isFront ? card.fr : card.en, W/2, H*0.56);
 
   gc.fillStyle = 'rgba(255,255,255,0.5)';
-  gc.font = `${W*0.032}px Inter`;
+  gc.font = `${W*0.032}px "Plus Jakarta Sans", sans-serif`;
   gc.fillText('click to flip', W/2, H*0.78);
 }
 
@@ -1308,8 +1339,22 @@ gameCanvas.addEventListener('click', () => {
   if (activeGame === 'flashcards') flipFlashcard();
 });
 
+// Escape closes whichever modal is open
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (overlay.classList.contains('open')) closeGame();
+  const att = document.getElementById('attendanceOverlay');
+  if (att && att.classList.contains('open') && typeof closeAttendance === 'function') closeAttendance();
+});
+
+// Footer year
+const footerYear = document.getElementById('footerYear');
+if (footerYear) footerYear.textContent = new Date().getFullYear();
+
 // Keyboard listeners for pong
 document.addEventListener('keydown', e => {
+  // Ignore keystrokes typed into form fields (quiz / attendance name input)
+  if (e.target instanceof HTMLInputElement) return;
   if (pongState.keys) pongState.keys[e.key] = true;
   // Prevent page scroll when playing, but allow spacebar in quiz
   if (['ArrowUp','ArrowDown'].includes(e.key) && activeGame) e.preventDefault();
@@ -1360,8 +1405,7 @@ cards.forEach(card => {
     if (toggleLabel) {
       toggleLabel.textContent = isTactile ? 'Tactile UI' : 'Cyber UI';
     }
-    const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    document.body.style.cursor = isTactile || isCoarse ? 'auto' : 'none';
+    restoreBodyCursor();
   }
 
   const initial = document.documentElement.getAttribute('data-theme') || 'tactile';

@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Avishkar AV — Developer Portfolio</title>
+  <meta name="description" content="Avishkar AV — Fullstack Software Engineer building high-concurrency microservices, PostGIS geospatial engines, and scalable cloud platforms (bluedot.ngo, Passiton). Projects, experience, skills and resume." />
+  <meta name="author" content="Avishkar AV" />
+  <meta name="theme-color" content="#1f1c1a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Avishkar AV — Developer Portfolio" />
+  <meta property="og:description" content="Fullstack Software Engineer — FastAPI, PostGIS, Redis, GCP Cloud Run. Sole backend architect of bluedot.ngo and core engineer of Passiton (16,000+ users)." />
+  <meta property="og:image" content="avishkar-photo.jpg" />
+  <meta name="twitter:card" content="summary" />
   <script>
     (function() {
       var saved = localStorage.getItem('portfolio-theme');
@@ -21,8 +29,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <!-- GSAP — required by TargetCursor -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- face-api.js (~1 MB) is now lazy-loaded by attendance.js only when the live demo is opened -->
 </head>
 <body>
 
@@ -62,7 +70,7 @@
         <li><a href="#projects" class="cursor-target">Projects</a></li>
         <li><a href="#experience" class="cursor-target">Experience</a></li>
         <li><a href="#skills" class="cursor-target">Skills</a></li>
-        <li><a href="Avishkar_AV_Resume.pdf" target="_blank" class="cursor-target">Resume</a></li>
+        <li><a href="Avishkar_AV_Resume.pdf" target="_blank" rel="noopener noreferrer" class="cursor-target">Resume</a></li>
         <li><a href="#contact" class="nav-cta cursor-target">Contact</a></li>
       </ul>
       <div class="nav-actions">
@@ -80,7 +88,7 @@
           </span>
           <span class="theme-toggle-label" id="themeToggleLabel">Tactile UI</span>
         </button>
-        <button class="hamburger" id="hamburger" aria-label="menu">
+        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -89,7 +97,7 @@
       <a href="#projects" onclick="closeMobile()">Projects</a>
       <a href="#experience" onclick="closeMobile()">Experience</a>
       <a href="#skills" onclick="closeMobile()">Skills</a>
-      <a href="Avishkar_AV_Resume.pdf" target="_blank">Resume</a>
+      <a href="Avishkar_AV_Resume.pdf" target="_blank" rel="noopener noreferrer" onclick="closeMobile()">Resume</a>
       <a href="#contact" onclick="closeMobile()">Contact</a>
     </div>
   </nav>
@@ -113,19 +121,20 @@
       </p>
       <div class="hero-btns">
         <a href="#projects" class="btn btn-primary cursor-target">View Projects</a>
-        <a href="Avishkar_AV_Resume.pdf" target="_blank" class="btn btn-ghost cursor-target">📄 View Resume</a>
-        <a href="https://linkedin.com/in/avishkarav" target="_blank" class="btn btn-ghost cursor-target">LinkedIn ↗</a>
+        <a href="Avishkar_AV_Resume.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-ghost cursor-target">📄 View Resume</a>
+        <a href="https://linkedin.com/in/avishkarav" target="_blank" rel="noopener noreferrer" class="btn btn-ghost cursor-target">LinkedIn ↗</a>
       </div>
       <div class="hero-stats">
         <div class="stat"><span class="stat-n" data-count="16" data-suffix="K+">0K+</span><span class="stat-l">Active Users</span></div>
         <div class="stat"><span class="stat-n" data-count="46" data-suffix="%">0%</span><span class="stat-l">Infra Cost Cut</span></div>
-        <div class="stat"><span class="stat-n stat-latency">10s→2s</span><span class="stat-l">Latency Slashed</span></div>
+        <div class="stat"><span class="stat-n stat-latency">10s→&lt;2s</span><span class="stat-l">Latency Slashed</span></div>
         <div class="stat"><span class="stat-n" data-count="60" data-suffix="%">0%</span><span class="stat-l">DB Size Reduced</span></div>
       </div>
     </div>
     <div class="scroll-hint">scroll down ↓</div>
   </section>
 
+  <main id="main">
   <!-- PROJECTS -->
   <section id="projects">
     <div class="section-inner">
@@ -160,7 +169,7 @@
           <p>Zero-cost, 100% serverless cloud media pipeline publishing daily 1080p Shorts to YouTube without human intervention. Headless OAuth 2.0 refresh-token handshake and chunked resumable binary streaming (PUT protocol) using 16% of daily quota (1,600 / 10,000 units), paired with Gemini Flash AI scriptwriting, local Kokoro-82M ONNX neural TTS, Faster-Whisper alignment, and 14 Mbps broadcast master headless Chrome CDP rendering.</p>
           <div class="card-tags">YouTube API · OAuth 2.0 · GitHub Actions · Python · Node.js · FFmpeg · Gemini · Supabase</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/faceless-shorts-engine" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/faceless-shorts-engine" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -179,7 +188,7 @@
           <p>Production peer-to-peer recycling marketplace serving 16,000+ active users on GCP Cloud Run. Unified dual-framework ASGI server (Flask + FastAPI), 11-stage item lifecycle state machine, Vertex AI retry loop cutting failures 33% → 3%, Redis feed slashing latency 10s → &lt;2s, and OpenStreetMap eliminating 100% of map costs.</p>
           <div class="card-tags">GCP · FastAPI · Flask · Redis · Vertex AI · OSM · PostgreSQL</div>
           <div class="card-links">
-            <a href="https://www.passiton.in/" target="_blank" class="card-link">Live Site ↗</a>
+            <a href="https://www.passiton.in/" target="_blank" rel="noopener noreferrer" class="card-link">Live Site ↗</a>
           </div>
         </div>
 
@@ -198,7 +207,7 @@
           <p>Sole backend &amp; platform architect for an enterprise NGO &amp; ecological restoration platform. Async FastAPI + SQLAlchemy 2.0 + Supabase/PostGIS spatial engine (ST_Contains, ST_DWithin), dual-engine botanical AI (Vertex AI &amp; Pl@ntNet), Ghost User offline-donor reconciler, Cashfree 80G tax receipts, DPDP/GDPR compliance, and sub-50ms Redis leaderboards.</p>
           <div class="card-tags">FastAPI · PostGIS · SQLAlchemy 2.0 · Redis · Vertex AI · Cashfree · DPDP</div>
           <div class="card-links">
-            <a href="https://www.bluedot.ngo/" target="_blank" class="card-link">Live Site ↗</a>
+            <a href="https://www.bluedot.ngo/" target="_blank" rel="noopener noreferrer" class="card-link">Live Site ↗</a>
           </div>
         </div>
 
@@ -233,7 +242,7 @@
           <div class="card-tags">OOP · Collision Detection · File I/O</div>
           <div class="card-links">
             <button class="btn-play" onclick="openGame('snake')">▶ Play Game</button>
-            <a href="https://github.com/Avishkarav4/snake-game" target="_blank" class="card-link" style="margin-left:12px">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/snake-game" target="_blank" rel="noopener noreferrer" class="card-link" style="margin-left:12px">GitHub ↗</a>
           </div>
         </div>
 
@@ -253,11 +262,11 @@
           <div class="card-tags">OOP · Physics · Bot Opponent</div>
           <div class="card-links">
             <button class="btn-play" onclick="openGame('pong')">▶ Play Game</button>
-            <a href="https://github.com/Avishkarav4/pong-game" target="_blank" class="card-link" style="margin-left:12px">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/pong-game" target="_blank" rel="noopener noreferrer" class="card-link" style="margin-left:12px">GitHub ↗</a>
           </div>
         </div>
 
-        <!-- US STATES GAME -->
+        <!-- INDIA STATES QUIZ GAME -->
         <div class="project-card featured" data-cat="game">
           <div class="card-glow"></div>
           <div class="card-top">
@@ -273,7 +282,7 @@
           <div class="card-tags">Pandas · CSV · Educational · Geography</div>
           <div class="card-links">
             <button class="btn-play" onclick="openGame('quiz')">▶ Play Game</button>
-            <a href="https://github.com/Avishkarav4/us-states-quiz-game" target="_blank" class="card-link" style="margin-left:12px">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/us-states-quiz-game" target="_blank" rel="noopener noreferrer" class="card-link" style="margin-left:12px">GitHub ↗</a>
           </div>
         </div>
 
@@ -292,7 +301,7 @@
           <div class="card-tags">Generative Art · colorgram · Creative</div>
           <div class="card-links">
             <button class="btn-play" onclick="openGame('hirst')">▶ Generate</button>
-            <a href="https://github.com/Avishkarav4/hirst-painting-generator" target="_blank" class="card-link" style="margin-left:12px">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/hirst-painting-generator" target="_blank" rel="noopener noreferrer" class="card-link" style="margin-left:12px">GitHub ↗</a>
           </div>
         </div>
 
@@ -311,7 +320,7 @@
           <p>Upload lecture notes & past question papers — the system builds a vector store, retrieves relevant context, and answers your study queries. Includes topic categorization and frequency analysis from past papers.</p>
           <div class="card-tags">RAG · FastAPI · Vector Search · LLM</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/rag-study-planner" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/rag-study-planner" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -330,7 +339,7 @@
           <div class="card-tags">OpenCV · NumPy · Face Recognition · CSV</div>
           <div class="card-links">
             <button class="btn-play" onclick="openAttendance()">📷 Live Demo</button>
-            <a href="https://github.com/Avishkarav4/Smart-Attendance" target="_blank" class="card-link" style="margin-left:12px">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/Smart-Attendance" target="_blank" rel="noopener noreferrer" class="card-link" style="margin-left:12px">GitHub ↗</a>
           </div>
         </div>
 
@@ -348,7 +357,7 @@
           <p>Experimental object detection pipeline that identifies and labels objects within images. A hands-on exploration of computer vision models and bounding-box annotation.</p>
           <div class="card-tags">Computer Vision · Object Detection · ML</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/image-object-detection" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/image-object-detection" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -366,7 +375,7 @@
           <p>Real-time gesture-to-text translation. An ML pipeline with heavy data augmentation improved model generalization significantly, enabling accurate sign recognition from live video.</p>
           <div class="card-tags">ML · Data Augmentation · Real-Time · Accessibility</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -384,7 +393,7 @@
           <p>Wakes up every morning, checks OpenWeatherMap for the next 12 hours, and fires an SMS via Twilio if rain is detected — so you never forget your umbrella. Runs on a cron-triggered server.</p>
           <div class="card-tags">OpenWeatherMap API · Twilio · Automation</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/rain-alert-sms-bot" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/rain-alert-sms-bot" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -402,7 +411,7 @@
           <p>Monitors stock price movements and fires SMS alerts with relevant news headlines whenever a ticker moves by a set threshold — combining Alpha Vantage, NewsAPI, and Twilio.</p>
           <div class="card-tags">Alpha Vantage · NewsAPI · Twilio · Finance</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/stock-news-alert" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/stock-news-alert" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -420,7 +429,7 @@
           <p>Reads a CSV of birthdays, picks a random letter template, and auto-sends a personalised email on the correct day. Because forgetting a birthday is unacceptable.</p>
           <div class="card-tags">SMTP · CSV · Scheduling · Automation</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/birthday-wisher" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/birthday-wisher" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -438,7 +447,7 @@
           <p>GUI Pomodoro productivity timer with configurable work/break intervals, visual checkmarks for completed sessions, and an auto-reset mechanism. Built with Python's Tkinter.</p>
           <div class="card-tags">Tkinter · GUI · Productivity</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/pomodoro-timer" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/pomodoro-timer" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -456,7 +465,7 @@
           <p>Notifies you by email when the International Space Station is passing overhead at night — combining the Open Notify API with your current coordinates for a real-time sky alert.</p>
           <div class="card-tags">ISS API · Astronomy · Alerts · Python</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/iss-overhead-tracker" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/iss-overhead-tracker" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -474,7 +483,7 @@
           <p>Tell the app what exercise you did in plain English — it uses the Nutritionix NLP API to calculate calories burned, then logs the data to a Google Sheet via Sheety API.</p>
           <div class="card-tags">NLP · Google Sheets · Nutritionix · Health</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/workout-tracker" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/workout-tracker" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -492,7 +501,7 @@
           <p>Desktop GUI password manager that generates secure random passwords, saves them per-site to a local JSON file, and supports instant clipboard copy for any stored credential.</p>
           <div class="card-tags">Tkinter · JSON · Security · GUI</div>
           <div class="card-links">
-            <a href="https://github.com/Avishkarav4/password-manager" target="_blank" class="card-link">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/password-manager" target="_blank" rel="noopener noreferrer" class="card-link">GitHub ↗</a>
           </div>
         </div>
 
@@ -511,7 +520,7 @@
           <div class="card-tags">Tkinter · Pandas · Spaced Repetition</div>
           <div class="card-links">
             <button class="btn-play" onclick="openGame('flashcards')">▶ Study Now</button>
-            <a href="https://github.com/Avishkarav4/french-flashcard-app" target="_blank" class="card-link" style="margin-left:12px">GitHub ↗</a>
+            <a href="https://github.com/Avishkarav4/french-flashcard-app" target="_blank" rel="noopener noreferrer" class="card-link" style="margin-left:12px">GitHub ↗</a>
           </div>
         </div>
 
@@ -665,21 +674,21 @@
       </div>
 
       <div class="certs-row">
-        <a class="cert-card cursor-target" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=82E02D75B53BA8A263187B7D97AEC296CDCE9DD254679E728995DFCB3B9113E9" target="_blank">
+        <a class="cert-card cursor-target" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=82E02D75B53BA8A263187B7D97AEC296CDCE9DD254679E728995DFCB3B9113E9" target="_blank" rel="noopener noreferrer">
           <span class="cert-icon">🏆</span>
           <div>
             <p class="cert-title">Oracle Cloud Infrastructure 2025</p>
             <p class="cert-sub">Certified Generative AI Professional ↗</p>
           </div>
         </a>
-        <a class="cert-card cursor-target" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=D3F1C2D6C7C1E18C1BEE363DE82CC1AB8334D115AA7A40BDE8D8060C33B4B1A4" target="_blank">
+        <a class="cert-card cursor-target" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=D3F1C2D6C7C1E18C1BEE363DE82CC1AB8334D115AA7A40BDE8D8060C33B4B1A4" target="_blank" rel="noopener noreferrer">
           <span class="cert-icon">🏆</span>
           <div>
             <p class="cert-title">Oracle OCI AI Foundation</p>
             <p class="cert-sub">Associate Certification ↗</p>
           </div>
         </a>
-        <a class="cert-card cursor-target" href="https://www.linkedin.com/learning/certificates/5b0414688c9cc6cede842a2fcba6985230d9643008c6299f656984615589b2ba" target="_blank">
+        <a class="cert-card cursor-target" href="https://www.linkedin.com/learning/certificates/5b0414688c9cc6cede842a2fcba6985230d9643008c6299f656984615589b2ba" target="_blank" rel="noopener noreferrer">
           <span class="cert-icon">🏆</span>
           <div>
             <p class="cert-title">Java OOP</p>
@@ -706,14 +715,14 @@
             <p class="contact-value">avishkarav44@gmail.com</p>
           </div>
         </a>
-        <a href="https://linkedin.com/in/avishkarav" target="_blank" class="contact-card cursor-target">
+        <a href="https://linkedin.com/in/avishkarav" target="_blank" rel="noopener noreferrer" class="contact-card cursor-target">
           <span class="contact-icon">💼</span>
           <div>
             <p class="contact-label">LinkedIn</p>
             <p class="contact-value">linkedin.com/in/avishkarav</p>
           </div>
         </a>
-        <a href="https://github.com/Avishkarav4" target="_blank" class="contact-card cursor-target">
+        <a href="https://github.com/Avishkarav4" target="_blank" rel="noopener noreferrer" class="contact-card cursor-target">
           <span class="contact-icon">🐙</span>
           <div>
             <p class="contact-label">GitHub</p>
@@ -730,18 +739,19 @@
       </div>
     </div>
   </section>
+  </main>
 
   <!-- FOOTER -->
   <footer>
-    <p>Designed & built by <strong>Avishkar AV</strong> · <a href="https://github.com/Avishkarav4" target="_blank">Source on GitHub ↗</a></p>
+    <p>© <span id="footerYear">2026</span> · Designed &amp; built by <strong>Avishkar AV</strong> · <a href="https://github.com/Avishkarav4" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></p>
   </footer>
 
   <!-- SMART ATTENDANCE LIVE DEMO -->
   <div class="attendance-overlay" id="attendanceOverlay" onclick="closeAttendance(event)">
-    <div class="attendance-modal">
+    <div class="attendance-modal" role="dialog" aria-modal="true" aria-label="Smart Attendance live demo">
       <div class="game-modal-header">
         <span class="game-title">📸 Smart Attendance — Live Demo</span>
-        <button class="game-close" onclick="closeAttendance()">✕</button>
+        <button class="game-close" onclick="closeAttendance()" aria-label="Close demo">✕</button>
       </div>
 
       <div class="attendance-video-wrap">
@@ -769,11 +779,11 @@
 
   <!-- GAME MODALS -->
   <div class="game-overlay" id="gameOverlay" onclick="closeGame(event)">
-    <div class="game-modal">
+    <div class="game-modal" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
       <div class="game-modal-header">
         <span class="game-title" id="gameTitle"></span>
         <div class="game-controls-hint" id="gameHint"></div>
-        <button class="game-close" onclick="closeGame()">✕</button>
+        <button class="game-close" onclick="closeGame()" aria-label="Close game">✕</button>
       </div>
       <canvas id="gameCanvas"></canvas>
       <!-- Touch D-pad for Snake & Pong -->
@@ -796,7 +806,7 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
-  <script src="attendance.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="attendance.js"></script>
 </body>
 </html>

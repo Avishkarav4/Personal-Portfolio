@@ -578,3 +578,30 @@ footer a:hover { color: #fff; text-shadow: 0 0 8px var(--neon-cyan); }
   .game-overlay, .attendance-overlay { padding: 10px; }
   .game-title { font-size: 1rem; }
 }
+
+/* ===== ACCESSIBILITY ===== */
+/* Visible keyboard focus (both themes) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+.side-dot:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 3px;
+}
+html[data-theme="tactile"] a:focus-visible,
+html[data-theme="tactile"] button:focus-visible,
+html[data-theme="tactile"] input:focus-visible {
+  outline-color: var(--t-accent);
+}
+
+/* Respect users who ask the OS for less motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .tl-item { opacity: 1 !important; transform: none !important; }
+  .parallax-blob { transform: none !important; }
+}

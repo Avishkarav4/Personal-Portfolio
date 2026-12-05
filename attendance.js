@@ -3,7 +3,8 @@
 // Mirrors the original Python project: register a face, then get auto-detected
 // and "marked present" on every subsequent frame, just like the OpenCV script.
 
-const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+const FACE_API_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/dist/face-api.js';
+const MODEL_URL    = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model';
 const MATCH_THRESHOLD = 0.55;
 
 let modelsLoaded = false;
@@ -18,9 +19,35 @@ const attendanceCanvas  = document.getElementById('attendanceCanvas');
 const attendanceStatus  = document.getElementById('attendanceStatus');
 const attendanceLogList = document.getElementById('attendanceLogList');
 
+// face-api.js is ~1 MB, so it is only fetched the first time the demo opens
+// instead of on every page load.
+let faceApiScriptPromise = null;
+function loadFaceApiScript() {
+  if (window.faceapi) return Promise.resolve();
+  if (!faceApiScriptPromise) {
+    faceApiScriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = FACE_API_URL;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => { faceApiScriptPromise = null; reject(new Error('face-api failed to load')); };
+      document.head.appendChild(script);
+    });
+  }
+  return faceApiScriptPromise;
+}
+
+function stopAttendanceStream() {
+  if (attendanceStream) {
+    attendanceStream.getTracks().forEach(track => track.stop());
+    attendanceStream = null;
+  }
+}
+
 async function loadFaceModels() {
   if (modelsLoaded) return;
   attendanceStatus.textContent = 'Loading face recognition models…';
+  await loadFaceApiScript();
   await Promise.all([
     faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
     faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
@@ -36,7 +63,13 @@ async function openAttendance() {
   attendanceStatus.textContent = 'Requesting camera access…';
 
   try {
-    attendanceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    // The user may have closed the modal while the permission prompt was open
+    if (!attendanceOverlay.classList.contains('open')) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    attendanceStream = stream;
     attendanceVideo.srcObject = attendanceStream;
     await attendanceVideo.play();
   } catch (err) {
@@ -50,6 +83,7 @@ async function openAttendance() {
     attendanceStatus.textContent = '⚠️ Failed to load face models. Check your connection.';
     return;
   }
+  if (!attendanceOverlay.classList.contains('open')) return;
 
   attendanceStatus.textContent = registeredFaces.length
     ? 'Looking for registered faces…'
@@ -62,12 +96,9 @@ function closeAttendance(e) {
   if (e && e.target !== attendanceOverlay) return;
   attendanceOverlay.classList.remove('open');
   document.body.style.overflow = '';
-  document.body.style.cursor = 'none';
+  if (typeof restoreBodyCursor === 'function') restoreBodyCursor();
   if (attendanceLoopId) { cancelAnimationFrame(attendanceLoopId); attendanceLoopId = null; }
-  if (attendanceStream) {
-    attendanceStream.getTracks().forEach(track => track.stop());
-    attendanceStream = null;
-  }
+  stopAttendanceStream();
 }
 
 async function runAttendanceLoop() {
@@ -78,7 +109,7 @@ async function runAttendanceLoop() {
   attendanceCanvas.height = displaySize.height;
   const ctx = attendanceCanvas.getContext('2d');
 
-  if (attendanceVideo.readyState === 4 && modelsLoaded) {
+  if (attendanceVideo.readyState === 4 && modelsLoaded && displaySize.width > 0) {
     const detections = await faceapi
       .detectAllFaces(attendanceVideo, new faceapi.TinyFaceDetectorOptions())
       .withFaceLandmarks(true)
