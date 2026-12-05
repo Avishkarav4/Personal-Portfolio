@@ -5,3 +5,11 @@ PycharmProjects/
 .DS_Store
 node_modules/
 Foundry/
+
+# Python environments and local secrets: never commit
+venv/
+.venv/
+__pycache__/
+.env
+.env.*
+*.pem
